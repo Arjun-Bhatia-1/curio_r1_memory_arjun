@@ -73,14 +73,45 @@ class Memory:
         raise NotImplementedError
 
     def last_seen_at(self, location_id):
-        raise NotImplementedError
+        """Return the most recent event in this room, or None if the robot was never there."""
+        for event in reversed(self.events):  # newest first
+            if event["location_id"] == location_id:
+                return {
+                    "step": event["step"],
+                    "location_id": event["location_id"],
+                    "observed": event["observed"],
+                    "source": f"step:{event['step']}",
+                }
+        return None
 
     def failed_actions(self):
-        raise NotImplementedError
+        """Return one item for every failed action, oldest first."""
+        failures = []
+        for event in self.events:
+            if event["outcome"]["status"] == "failed":
+                failures.append({
+                    "step": event["step"],
+                    "location_id": event["location_id"],
+                    "action": event["action"]["action"],
+                    # .get() gives None when there is no direction (e.g. INSPECT).
+                    "direction": event["action"].get("direction"),
+                    "reason": event["outcome"].get("reason"),
+                    "source": f"step:{event['step']}",
+                })
+        return failures
 
     def get_start_information(self):
         """-> {"start": "L0", "route": ["L0", "L1", ...]}"""
-        raise NotImplementedError
+        if not self.events:
+            return {"start": None, "route": []}
+
+        start = self.events[0]["location_id"]
+        route = [start]
+        for event in self.events:
+            is_move = event["action"]["action"] == "MOVE_TO_ADJACENT_LOCATION"
+            if is_move and event["outcome"]["status"] == "success":
+                route.append(event["arrived_at"])
+        return {"start": start, "route": route}
 
     # ------------------------------------------------------------- both layers
     def get_context(self, current_observation):

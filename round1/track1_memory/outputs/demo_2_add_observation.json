@@ -17,7 +17,17 @@
     },
     "arrived_at": "L1"
   },
-  "output": null,
-  "status": "not_implemented",
+  "output": {
+    "step": 12,
+    "location_id": "L1",
+    "observed": [
+      {
+        "label": "plant",
+        "attributes": {}
+      }
+    ],
+    "source": "step:12"
+  },
+  "status": "ok",
   "note": ""
 }

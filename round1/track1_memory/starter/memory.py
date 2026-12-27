@@ -33,7 +33,31 @@ class Memory:
     def retrieve(self, situation, k=3):
         """Return up to k relevant prior experiences as [(experience, score), ...].
         Return [] when nothing is relevant (test q5_unknown)."""
-        raise NotImplementedError("retrieve: score prior experiences against the situation")
+        room = situation.get("location_type")
+        # Objects in view now, plus those glimpsed through doorways.
+        objects = set(situation.get("visible", []))
+        for glimpsed in situation.get("glimpses", {}).values():
+            objects.update(glimpsed)
+        words = set(situation.get("mission", "").lower().replace(",", " ").split())
+
+        results = []
+        for experience in self.prior:
+            past = experience["situation"]
+            if room is None or past.get("location_type") != room:
+                continue
+            score = 4  # same room
+            if objects:
+                shared = objects & set(past.get("visible", []))
+                score += 3 * len(shared) / len(objects)
+            if words:
+                past_words = set(past.get("mission", "").lower().replace(",", " ").split())
+                score += 3 * len(words & past_words) / len(words)
+            if score >= 5:
+                results.append((experience, score))
+
+        # The sort is stable, so ties keep the order of the experiences file.
+        results.sort(key=lambda pair: pair[1], reverse=True)
+        return results[:k]
 
     # ------------------------------------------------------- current-run layer
     def add_event(self, event):

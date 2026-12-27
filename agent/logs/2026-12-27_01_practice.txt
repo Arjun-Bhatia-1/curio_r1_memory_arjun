@@ -1,0 +1,45 @@
+ ▐▛███▛█   Claude Code v2.1.322
+▝▜██████▀  Opus 5.5 · Claude Pro
+ ▝▝   ▝▝   ~\Downloads\Curio_Recruitment_Kit
+
+  Dream even bigger with Opus 5.6 and Sonnet 5.6. Update Claude Code to get started.
+
+❯ /login                                                                        
+  ⎿  Login successful
+
+❯ Read round1/track1_memory/starter/memory.py and list the functions that are   
+  not implemented yet. Do not change any files.                                 
+
+  Read 1 file (ctrl+o to expand)
+
+● I read round1/track1_memory/starter/memory.py. Seven methods on the Memory
+  class still raise NotImplementedError:
+
+  1. retrieve(situation, k=3) (line 33): returns up to k relevant prior
+     experiences as (experience, score) pairs. It should return [] when nothing
+     is relevant (test q5_unknown).
+  2. visited() (line 48)
+  3. last_seen_at(location_id) (line 51)
+  4. failed_actions() (line 54)
+  5. get_start_information() (line 57): returns {"start": "L0", "route": [...]}.
+  6. get_context(current_observation) (line 62): returns {"prior", 
+     "current_run", "conflicts", "unknowns"}.
+  7. consolidate(min_support=3) (line 67): turns repeated observations into a
+     persistent Belief, keeps the supporting sources, and lowers confidence for
+     counterexamples instead of deleting the belief.
+
+  _update_beliefs(event) (line 43) also needs work. It doesn't raise an error,
+  but its body is just pass and the TODO says to fill it in: it should turn
+  events into Beliefs that record where they came from, and mark older beliefs
+  that the new event contradicts. Until it's done, add_event saves events but
+  never creates any beliefs.
+
+  __init__, add_event, save, the Belief dataclass and load_events are already
+  done.
+
+  The file's header says get_start_information and get_context must keep their
+  current inputs and outputs (along with add_event) because Round 2 uses them.
+
+  I didn't change any files.
+
+✻ Baked for 9s · done 12:23 AM

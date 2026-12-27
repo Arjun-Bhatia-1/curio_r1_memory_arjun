@@ -1,0 +1,12 @@
+ ▐▛███▛█   Claude Code v2.1.322
+▝▜██████▀  Opus 5.5 · API Usage Billing
+ ▝▝   ▝▝   ~\Downloads\Curio_Recruitment_Kit
+
+  Fable 5.2 is here for your longest and toughest coding tasks, and is included in your plan until November 16. It draws down usage faster than Opus 5.5. Switch with /model.
+
+❯ Read round1/track1_memory/starter/memory.py and list the functions that are   
+  not implemented yet. Do not change any files.                                 
+
+● Login reached its time limit · Please run /login
+
+✻ Cogitated for 0s · done 12:18 AM

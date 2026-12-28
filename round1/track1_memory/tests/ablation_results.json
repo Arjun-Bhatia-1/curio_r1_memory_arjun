@@ -1,0 +1,85 @@
+[
+  {
+    "name": "everything on",
+    "switched_off": null,
+    "scores": {
+      "supplied": {
+        "passed": 8,
+        "total": 8,
+        "percent": 100.0
+      },
+      "own": {
+        "passed": 8,
+        "total": 9,
+        "percent": 88.9
+      }
+    },
+    "failed": [
+      "Own 7"
+    ]
+  },
+  {
+    "name": "minimum score off",
+    "switched_off": "USE_MIN_SCORE",
+    "scores": {
+      "supplied": {
+        "passed": 8,
+        "total": 8,
+        "percent": 100.0
+      },
+      "own": {
+        "passed": 7,
+        "total": 9,
+        "percent": 77.8
+      }
+    },
+    "failed": [
+      "Own 5",
+      "Own 7"
+    ]
+  },
+  {
+    "name": "glimpses off",
+    "switched_off": "USE_GLIMPSES",
+    "scores": {
+      "supplied": {
+        "passed": 8,
+        "total": 8,
+        "percent": 100.0
+      },
+      "own": {
+        "passed": 7,
+        "total": 9,
+        "percent": 77.8
+      }
+    },
+    "failed": [
+      "Own 7",
+      "Own 9"
+    ]
+  },
+  {
+    "name": "doors off",
+    "switched_off": "REMEMBER_DOORS",
+    "scores": {
+      "supplied": {
+        "passed": 6,
+        "total": 8,
+        "percent": 75.0
+      },
+      "own": {
+        "passed": 5,
+        "total": 9,
+        "percent": 55.6
+      }
+    },
+    "failed": [
+      "Supplied 4",
+      "Supplied 7",
+      "Own 1",
+      "Own 2",
+      "Own 3",
+      "Own 7"
+    ]
+  }
+]

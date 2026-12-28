@@ -7,6 +7,11 @@ import json
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
 
+# On/off switches for the ablation (tests/run_ablation.py). Normally all are True.
+USE_MIN_SCORE = True    # retrieve(): drop experiences that score below 5
+USE_GLIMPSES = True     # retrieve(): count objects glimpsed through doorways
+REMEMBER_DOORS = True   # _update_beliefs(): save what each move says about a door
+
 
 @dataclass
 class Belief:
@@ -38,8 +43,9 @@ class Memory:
         room = same_room.get(room, room)
         # Objects in view now, plus those glimpsed through doorways.
         objects = set(situation.get("visible", []))
-        for glimpsed in situation.get("glimpses", {}).values():
-            objects.update(glimpsed)
+        if USE_GLIMPSES:
+            for glimpsed in situation.get("glimpses", {}).values():
+                objects.update(glimpsed)
         words = set(situation.get("mission", "").lower().replace(",", " ").split())
 
         results = []
@@ -55,7 +61,7 @@ class Memory:
             if words:
                 past_words = set(past.get("mission", "").lower().replace(",", " ").split())
                 score += 3 * len(words & past_words) / len(words)
-            if score >= 5:
+            if score >= 5 or not USE_MIN_SCORE:
                 results.append((experience, score))
 
         # The sort is stable, so ties keep the order of the experiences file.
@@ -70,6 +76,8 @@ class Memory:
     def _update_beliefs(self, event):
         """Save what a move attempt tells us about a door, as a new Belief.
         If the door changed, the older belief is marked contradicted, never deleted."""
+        if not REMEMBER_DOORS:
+            return
         action = event["action"]
         outcome = event["outcome"]
         if action["action"] != "MOVE_TO_ADJACENT_LOCATION":

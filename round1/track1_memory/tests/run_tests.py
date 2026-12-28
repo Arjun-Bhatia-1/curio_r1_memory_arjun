@@ -248,43 +248,58 @@ def own_8():
     return got, len(got) > 0 and not sign_is_enough
 
 
+def own_9():
+    got = get_ids(Memory(PRIOR).retrieve(SITUATIONS["q2_kitchen_glimpse"]))
+    return got, len(got) > 0 and got[0] == "exp_022"
+
+
 # ---------------------------------------------------------------- run everything
-check("Supplied", 1, "retrieve() for a dining room with a table and cup",
-      "exp_003, exp_013, exp_019 in that order", supplied_1)
-check("Supplied", 2, "a new observation can be read back",
-      "step 12, plant in L1", supplied_2)
-check("Supplied", 3, "failed_actions() for the example run",
-      "one failed move: step 4, L1, north, door_locked", supplied_3)
-check("Supplied", 4, "conflicts between the past and this run",
-      "one conflict: exp_001 against step 4", supplied_4)
-check("Supplied", 5, "the start room and the route",
-      "start L0, route L0, L1, L3, L5, L4, L7, L4", supplied_5)
-check("Supplied", 6, "retrieve() for a garage, which memory has never seen",
-      "nothing", supplied_6)
-check("Supplied", 7, "the north door of L1 now, and its history",
-      "locked now (step 9), history locked, open, locked from steps 2, 6, 9", supplied_7)
-check("Supplied", 8, "the lesson from consolidate()",
-      "one persistent lesson, 4 supporting, exp_012 as counterexample, confidence 0.67",
-      supplied_8)
+def run_all():
+    """Run every test, print the scores and return them. Does not save anything."""
+    results.clear()  # start empty, because run_ablation.py calls this several times
+    check("Supplied", 1, "retrieve() for a dining room with a table and cup",
+          "exp_003, exp_013, exp_019 in that order", supplied_1)
+    check("Supplied", 2, "a new observation can be read back",
+          "step 12, plant in L1", supplied_2)
+    check("Supplied", 3, "failed_actions() for the example run",
+          "one failed move: step 4, L1, north, door_locked", supplied_3)
+    check("Supplied", 4, "conflicts between the past and this run",
+          "one conflict: exp_001 against step 4", supplied_4)
+    check("Supplied", 5, "the start room and the route",
+          "start L0, route L0, L1, L3, L5, L4, L7, L4", supplied_5)
+    check("Supplied", 6, "retrieve() for a garage, which memory has never seen",
+          "nothing", supplied_6)
+    check("Supplied", 7, "the north door of L1 now, and its history",
+          "locked now (step 9), history locked, open, locked from steps 2, 6, 9", supplied_7)
+    check("Supplied", 8, "the lesson from consolidate()",
+          "one persistent lesson, 4 supporting, exp_012 as counterexample, confidence 0.67",
+          supplied_8)
 
-check("Own", 1, "a north door that is locked, open, locked, open",
-      "open now, 4 entries in the history, 3 of them replaced", own_1)
-check("Own", 2, "A's north door is locked, then B's north door opens",
-      "A stays locked, B is open, neither replaces the other", own_2)
-check("Own", 3, "the robot tries south and gets no_doorway",
-      "get_context reports that there is no doorway south", own_3)
-check("Own", 4, "corridor with a plant and doorway, mission 'find cup'",
-      "at least one hallway experience is in the results", own_4)
-check("Own", 5, "study with a sofa, mission 'check the window'",
-      "nothing", own_5)
-check("Own", 6, "A to B, then RETURN arrives at A",
-      "route is A, B, A", own_6)
-check("Own", 7, "hallway with a plant and doorway, mission 'find cup'",
-      "both exp_009 and exp_010 are in the results", own_7)
-check("Own", 8, "the robot sees only a kitchen sign, then consolidate()",
-      "the lesson does not say a sign alone means a kitchen, it needs more clues", own_8)
+    check("Own", 1, "a north door that is locked, open, locked, open",
+          "open now, 4 entries in the history, 3 of them replaced", own_1)
+    check("Own", 2, "A's north door is locked, then B's north door opens",
+          "A stays locked, B is open, neither replaces the other", own_2)
+    check("Own", 3, "the robot tries south and gets no_doorway",
+          "get_context reports that there is no doorway south", own_3)
+    check("Own", 4, "corridor with a plant and doorway, mission 'find cup'",
+          "at least one hallway experience is in the results", own_4)
+    check("Own", 5, "study with a sofa, mission 'check the window'",
+          "nothing", own_5)
+    check("Own", 6, "A to B, then RETURN arrives at A",
+          "route is A, B, A", own_6)
+    check("Own", 7, "hallway with a plant and doorway, mission 'find cup'",
+          "both exp_009 and exp_010 are in the results", own_7)
+    check("Own", 8, "the robot sees only a kitchen sign, then consolidate()",
+          "the lesson does not say a sign alone means a kitchen, it needs more clues", own_8)
+    check("Own", 9, "hallway with a fridge and stove glimpsed to the west",
+          "exp_022 comes first, it is about recognising a kitchen through a doorway", own_9)
 
-print("=" * 40)
-scores = {"supplied": print_score("Supplied"), "own": print_score("Own")}
-(HERE / "results.json").write_text(json.dumps({"scores": scores, "tests": results}, indent=2))
-print(f"Saved to {HERE / 'results.json'}")
+    print("=" * 40)
+    return {"supplied": print_score("Supplied"), "own": print_score("Own")}
+
+
+# Only when this file is run directly, not when run_ablation.py imports it.
+if __name__ == "__main__":
+    scores = run_all()
+    (HERE / "results.json").write_text(json.dumps({"scores": scores, "tests": results}, indent=2))
+    print(f"Saved to {HERE / 'results.json'}")

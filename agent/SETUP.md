@@ -81,6 +81,7 @@ The Claude Code logs are in `agent/logs/`. My chats with Claude as a coach are n
 | `2026-12-28_06_tests.jsonl` | My test script |
 | `2026-12-28_07_fixes.jsonl` | Fixes for four failed tests |
 | `2026-12-28_08_ablation.jsonl` | Own test 9 and the ablation |
+| `2026-12-28_09_readme_setup.jsonl` | README and this file |
 
 `agent/redact_logs.py` replaced my personal details with `[REDACTED]`. It looks for emails,
 my Windows user name, and keys or tokens. My first name and GitHub username are still in the logs.
@@ -93,4 +94,6 @@ python agent/redact_logs.py
 
 ## Screen recording
 
-ADD LINK
+https://drive.google.com/file/d/1gPtZcY04r4sBZdUJlFNYUg_2CNPIi8Ag/view?usp=sharing
+
+It is about 6 minutes long. It is fast-forwarded, and I added my voice afterwards.

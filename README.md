@@ -13,7 +13,7 @@ Curio is a robot that explores a house to find an object. My code is its memory.
 
 My code is in `round1/track1_memory/starter/memory.py`.
 
-Screen recording: ADD LINK
+Screen recording (about 6 minutes): https://drive.google.com/file/d/1gPtZcY04r4sBZdUJlFNYUg_2CNPIi8Ag/view?usp=sharing
 
 ## Install
 

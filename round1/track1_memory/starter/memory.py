@@ -65,9 +65,37 @@ class Memory:
         self._update_beliefs(event)
 
     def _update_beliefs(self, event):
-        """TODO: turn an event into Beliefs with provenance. Mark older beliefs it contradicts.
-        Left empty so the starter runs. Fill it in."""
-        pass
+        """Save what a move attempt tells us about a door, as a new Belief.
+        If the door changed, the older belief is marked contradicted, never deleted."""
+        action = event["action"]
+        outcome = event["outcome"]
+        if action["action"] != "MOVE_TO_ADJACENT_LOCATION":
+            return
+
+        if outcome["status"] == "success":
+            state = "open"
+        elif outcome.get("reason") == "door_locked":
+            state = "locked"
+        else:
+            return  # e.g. no_doorway: there is no door to remember
+
+        room = event["location_id"]
+        door = f"door {action['direction']} of {room} is "
+        source = f"step:{event['step']}"
+        new_belief = Belief(fact=door + state, location=room, source=source,
+                            observed_at=event["step"], confidence=0.9)
+
+        # Compare with the last thing we knew about this door.
+        for old in reversed(self.beliefs):  # newest first
+            if old.fact.startswith(door):
+                if old.fact == new_belief.fact:
+                    new_belief.supporting.append(old.source)
+                else:
+                    old.status = "contradicted"
+                    old.counterexamples.append(source)  # the step that replaced it
+                break
+
+        self.beliefs.append(new_belief)
 
     def visited(self):
         rooms=[]
@@ -123,7 +151,75 @@ class Memory:
     def get_context(self, current_observation):
         """-> {"prior": [...], "current_run": [...], "conflicts": [...], "unknowns": [...]}
         unknowns: what memory has no evidence about (a curiosity signal)."""
-        raise NotImplementedError
+        room = current_observation["location_id"]
+
+        # 1. prior: what past experiences say
+        retrieved = self.retrieve(current_observation)
+        prior = []
+        for experience, score in retrieved:
+            prior.append({
+                "id": experience["id"],
+                "score": score,
+                "action": experience["action"],
+                "outcome": experience["outcome"],
+                "lesson": experience["lesson"],
+            })
+
+        # 2. current_run: each door we tried in this room, with its history
+        doors = {}  # direction -> what we know about that door
+        for belief in self.beliefs:  # oldest first
+            if belief.location != room or not belief.fact.startswith("door "):
+                continue
+            # "door N of L1 is locked" -> direction is word 1, state is the last word
+            words = belief.fact.split()
+            direction = words[1]
+            state = words[-1]
+            if direction not in doors:
+                doors[direction] = {"direction": direction, "location_id": room, "history": []}
+
+            # Beliefs are in order, so the newest one is written last and wins.
+            door = doors[direction]
+            door["state"] = state
+            door["source"] = belief.source
+            door["confidence"] = belief.confidence
+            door["history"].append({
+                "step": belief.observed_at,
+                "state": state,
+                "status": belief.status,
+                "replaced_by": belief.counterexamples[0] if belief.counterexamples else None,
+                "supporting": belief.supporting,
+            })
+
+        # 3. conflicts: it worked in the past, but the door is locked now
+        conflicts = []
+        for experience, score in retrieved:
+            action = experience["action"]
+            if action["action"] != "MOVE_TO_ADJACENT_LOCATION" or experience["outcome"] != "success":
+                continue
+            door = doors.get(action["direction"])
+            if door and door["state"] == "locked":
+                conflicts.append({
+                    "experience_id": experience["id"],
+                    "direction": action["direction"],
+                    "past_says": experience["lesson"],
+                    "failed_now_at": door["source"],
+                    "reason": "door_locked",
+                    "trust": "current_run",
+                })
+
+        # 4. unknowns: directions we have not tried from this room
+        tried = set()
+        for event in self.events:
+            if event["location_id"] == room and event["action"]["action"] == "MOVE_TO_ADJACENT_LOCATION":
+                tried.add(event["action"]["direction"])
+        if "exits" in current_observation:
+            directions = [door_exit["direction"] for door_exit in current_observation["exits"]]
+        else:
+            directions = ["N", "E", "S", "W"]
+        unknowns = [direction for direction in directions if direction not in tried]
+
+        return {"prior": prior, "current_run": list(doors.values()),
+                "conflicts": conflicts, "unknowns": unknowns}
 
     def consolidate(self, min_support=3):
         """Turn repeated observations into a cautious lesson (a persistent Belief).

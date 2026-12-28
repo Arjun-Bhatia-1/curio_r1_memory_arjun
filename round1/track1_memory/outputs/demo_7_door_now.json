@@ -9,7 +9,62 @@
     },
     "note": "Use current_run_door_changes.jsonl. North from L1 was locked (step 2), worked (step 6), then locked again (step 9). What does your memory say about that door now, and what history does it keep?"
   },
-  "output": null,
-  "status": "not_implemented",
+  "output": {
+    "prior": [],
+    "current_run": [
+      {
+        "direction": "N",
+        "location_id": "L1",
+        "history": [
+          {
+            "step": 2,
+            "state": "locked",
+            "status": "contradicted",
+            "replaced_by": "step:6",
+            "supporting": []
+          },
+          {
+            "step": 6,
+            "state": "open",
+            "status": "contradicted",
+            "replaced_by": "step:9",
+            "supporting": []
+          },
+          {
+            "step": 9,
+            "state": "locked",
+            "status": "known",
+            "replaced_by": null,
+            "supporting": []
+          }
+        ],
+        "state": "locked",
+        "source": "step:9",
+        "confidence": 0.9
+      },
+      {
+        "direction": "W",
+        "location_id": "L1",
+        "history": [
+          {
+            "step": 3,
+            "state": "open",
+            "status": "known",
+            "replaced_by": null,
+            "supporting": []
+          }
+        ],
+        "state": "open",
+        "source": "step:3",
+        "confidence": 0.9
+      }
+    ],
+    "conflicts": [],
+    "unknowns": [
+      "E",
+      "S"
+    ]
+  },
+  "status": "ok",
   "note": ""
 }

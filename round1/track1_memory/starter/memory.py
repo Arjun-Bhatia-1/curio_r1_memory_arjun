@@ -70,7 +70,13 @@ class Memory:
         pass
 
     def visited(self):
-        raise NotImplementedError
+        rooms=[]
+        for event in self.events:
+            if event["location_id"] not in rooms:
+                rooms.append(event["location_id"])
+            if event["arrived_at"] not in rooms:
+                rooms.append(event["arrived_at"])    
+        return rooms
 
     def last_seen_at(self, location_id):
         """Return the most recent event in this room, or None if the robot was never there."""

@@ -6,9 +6,9 @@
       "percent": 100.0
     },
     "own": {
-      "passed": 3,
+      "passed": 7,
       "total": 8,
-      "percent": 37.5
+      "percent": 87.5
     }
   },
   "tests": [
@@ -135,7 +135,7 @@
       "right_answer": "one persistent lesson, 4 supporting, exp_012 as counterexample, confidence 0.67",
       "got": [
         {
-          "fact": "a room with a fridge, stove, sink, counter or kitchen sign is probably a kitchen",
+          "fact": "a room with a fridge, stove, sink or counter is probably a kitchen",
           "supporting": [
             "exp_002",
             "exp_004",
@@ -186,7 +186,24 @@
       "right_answer": "get_context reports that there is no doorway south",
       "got": {
         "prior": [],
-        "current_run": [],
+        "current_run": [
+          {
+            "direction": "S",
+            "location_id": "A",
+            "history": [
+              {
+                "step": 1,
+                "state": "no_doorway",
+                "status": "known",
+                "replaced_by": null,
+                "supporting": []
+              }
+            ],
+            "state": "no_doorway",
+            "source": "step:1",
+            "confidence": 0.9
+          }
+        ],
         "conflicts": [],
         "unknowns": [
           "N",
@@ -194,7 +211,7 @@
           "W"
         ]
       },
-      "result": "FAIL"
+      "result": "PASS"
     },
     {
       "group": "Own",
@@ -203,15 +220,19 @@
       "right_answer": "at least one hallway experience is in the results",
       "got": [
         [
-          "exp_017",
-          "corridor"
+          "exp_001",
+          "hallway"
         ],
         [
-          "exp_011",
-          "corridor"
+          "exp_007",
+          "hallway"
+        ],
+        [
+          "exp_009",
+          "hallway"
         ]
       ],
-      "result": "FAIL"
+      "result": "PASS"
     },
     {
       "group": "Own",
@@ -228,9 +249,10 @@
       "right_answer": "route is A, B, A",
       "got": [
         "A",
-        "B"
+        "B",
+        "A"
       ],
-      "result": "FAIL"
+      "result": "PASS"
     },
     {
       "group": "Own",
@@ -250,9 +272,9 @@
       "checks": "the robot sees only a kitchen sign, then consolidate()",
       "right_answer": "the lesson does not say a sign alone means a kitchen, it needs more clues",
       "got": [
-        "a room with a fridge, stove, sink, counter or kitchen sign is probably a kitchen"
+        "a room with a fridge, stove, sink or counter is probably a kitchen"
       ],
-      "result": "FAIL"
+      "result": "PASS"
     }
   ]
 }

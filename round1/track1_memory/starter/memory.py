@@ -33,7 +33,9 @@ class Memory:
     def retrieve(self, situation, k=3):
         """Return up to k relevant prior experiences as [(experience, score), ...].
         Return [] when nothing is relevant (test q5_unknown)."""
+        same_room = {"corridor": "hallway"}  # two names for the same kind of room
         room = situation.get("location_type")
+        room = same_room.get(room, room)
         # Objects in view now, plus those glimpsed through doorways.
         objects = set(situation.get("visible", []))
         for glimpsed in situation.get("glimpses", {}).values():
@@ -43,7 +45,8 @@ class Memory:
         results = []
         for experience in self.prior:
             past = experience["situation"]
-            if room is None or past.get("location_type") != room:
+            past_room = past.get("location_type")
+            if room is None or same_room.get(past_room, past_room) != room:
                 continue
             score = 4  # same room
             if objects:
@@ -76,8 +79,10 @@ class Memory:
             state = "open"
         elif outcome.get("reason") == "door_locked":
             state = "locked"
+        elif outcome.get("reason") == "no_doorway":
+            state = "no_doorway"
         else:
-            return  # e.g. no_doorway: there is no door to remember
+            return  # any other failure tells us nothing about the door
 
         room = event["location_id"]
         door = f"door {action['direction']} of {room} is "
@@ -142,7 +147,7 @@ class Memory:
         start = self.events[0]["location_id"]
         route = [start]
         for event in self.events:
-            is_move = event["action"]["action"] == "MOVE_TO_ADJACENT_LOCATION"
+            is_move = event["action"]["action"] in ["MOVE_TO_ADJACENT_LOCATION", "RETURN"]
             if is_move and event["outcome"]["status"] == "success":
                 route.append(event["arrived_at"])
         return {"start": start, "route": route}
@@ -225,7 +230,7 @@ class Memory:
         """Turn repeated observations into a cautious lesson (a persistent Belief).
         Keep the supporting sources. A counterexample lowers confidence, it doesn't delete."""
         clues = ["fridge", "stove", "sink", "counter"]
-        fact = "a room with a fridge, stove, sink, counter or kitchen sign is probably a kitchen"
+        fact = "a room with a fridge, stove, sink or counter is probably a kitchen"
 
         supporting = []
         counterexamples = []

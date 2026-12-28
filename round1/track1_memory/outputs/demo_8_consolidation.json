@@ -3,7 +3,7 @@
   "input": "all prior experiences + current run",
   "output": [
     {
-      "fact": "a room with a fridge, stove, sink, counter or kitchen sign is probably a kitchen",
+      "fact": "a room with a fridge, stove, sink or counter is probably a kitchen",
       "location": null,
       "source": "exp_002,exp_004,exp_014,exp_022",
       "observed_at": "2026-12-06",

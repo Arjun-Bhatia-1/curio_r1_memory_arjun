@@ -1,0 +1,258 @@
+{
+  "scores": {
+    "supplied": {
+      "passed": 8,
+      "total": 8,
+      "percent": 100.0
+    },
+    "own": {
+      "passed": 3,
+      "total": 8,
+      "percent": 37.5
+    }
+  },
+  "tests": [
+    {
+      "group": "Supplied",
+      "number": 1,
+      "checks": "retrieve() for a dining room with a table and cup",
+      "right_answer": "exp_003, exp_013, exp_019 in that order",
+      "got": [
+        "exp_003",
+        "exp_013",
+        "exp_019"
+      ],
+      "result": "PASS"
+    },
+    {
+      "group": "Supplied",
+      "number": 2,
+      "checks": "a new observation can be read back",
+      "right_answer": "step 12, plant in L1",
+      "got": {
+        "step": 12,
+        "location_id": "L1",
+        "observed": [
+          {
+            "label": "plant",
+            "attributes": {}
+          }
+        ],
+        "source": "step:12"
+      },
+      "result": "PASS"
+    },
+    {
+      "group": "Supplied",
+      "number": 3,
+      "checks": "failed_actions() for the example run",
+      "right_answer": "one failed move: step 4, L1, north, door_locked",
+      "got": [
+        {
+          "step": 4,
+          "location_id": "L1",
+          "action": "MOVE_TO_ADJACENT_LOCATION",
+          "direction": "N",
+          "reason": "door_locked",
+          "source": "step:4"
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "group": "Supplied",
+      "number": 4,
+      "checks": "conflicts between the past and this run",
+      "right_answer": "one conflict: exp_001 against step 4",
+      "got": [
+        {
+          "experience_id": "exp_001",
+          "direction": "N",
+          "past_says": "Going north from the first hallway led to a second hallway with more rooms.",
+          "failed_now_at": "step:4",
+          "reason": "door_locked",
+          "trust": "current_run"
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "group": "Supplied",
+      "number": 5,
+      "checks": "the start room and the route",
+      "right_answer": "start L0, route L0, L1, L3, L5, L4, L7, L4",
+      "got": {
+        "start": "L0",
+        "route": [
+          "L0",
+          "L1",
+          "L3",
+          "L5",
+          "L4",
+          "L7",
+          "L4"
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "group": "Supplied",
+      "number": 6,
+      "checks": "retrieve() for a garage, which memory has never seen",
+      "right_answer": "nothing",
+      "got": [],
+      "result": "PASS"
+    },
+    {
+      "group": "Supplied",
+      "number": 7,
+      "checks": "the north door of L1 now, and its history",
+      "right_answer": "locked now (step 9), history locked, open, locked from steps 2, 6, 9",
+      "got": {
+        "now": "locked",
+        "source": "step:9",
+        "history": [
+          [
+            2,
+            "locked"
+          ],
+          [
+            6,
+            "open"
+          ],
+          [
+            9,
+            "locked"
+          ]
+        ]
+      },
+      "result": "PASS"
+    },
+    {
+      "group": "Supplied",
+      "number": 8,
+      "checks": "the lesson from consolidate()",
+      "right_answer": "one persistent lesson, 4 supporting, exp_012 as counterexample, confidence 0.67",
+      "got": [
+        {
+          "fact": "a room with a fridge, stove, sink, counter or kitchen sign is probably a kitchen",
+          "supporting": [
+            "exp_002",
+            "exp_004",
+            "exp_014",
+            "exp_022"
+          ],
+          "counterexamples": [
+            "exp_012"
+          ],
+          "confidence": 0.67
+        }
+      ],
+      "result": "PASS"
+    },
+    {
+      "group": "Own",
+      "number": 1,
+      "checks": "a north door that is locked, open, locked, open",
+      "right_answer": "open now, 4 entries in the history, 3 of them replaced",
+      "got": {
+        "now": "open",
+        "entries": 4,
+        "replaced": 3
+      },
+      "result": "PASS"
+    },
+    {
+      "group": "Own",
+      "number": 2,
+      "checks": "A's north door is locked, then B's north door opens",
+      "right_answer": "A stays locked, B is open, neither replaces the other",
+      "got": {
+        "A": {
+          "now": "locked",
+          "replaced": 0
+        },
+        "B": {
+          "now": "open",
+          "replaced": 0
+        }
+      },
+      "result": "PASS"
+    },
+    {
+      "group": "Own",
+      "number": 3,
+      "checks": "the robot tries south and gets no_doorway",
+      "right_answer": "get_context reports that there is no doorway south",
+      "got": {
+        "prior": [],
+        "current_run": [],
+        "conflicts": [],
+        "unknowns": [
+          "N",
+          "E",
+          "W"
+        ]
+      },
+      "result": "FAIL"
+    },
+    {
+      "group": "Own",
+      "number": 4,
+      "checks": "corridor with a plant and doorway, mission 'find cup'",
+      "right_answer": "at least one hallway experience is in the results",
+      "got": [
+        [
+          "exp_017",
+          "corridor"
+        ],
+        [
+          "exp_011",
+          "corridor"
+        ]
+      ],
+      "result": "FAIL"
+    },
+    {
+      "group": "Own",
+      "number": 5,
+      "checks": "study with a sofa, mission 'check the window'",
+      "right_answer": "nothing",
+      "got": [],
+      "result": "PASS"
+    },
+    {
+      "group": "Own",
+      "number": 6,
+      "checks": "A to B, then RETURN arrives at A",
+      "right_answer": "route is A, B, A",
+      "got": [
+        "A",
+        "B"
+      ],
+      "result": "FAIL"
+    },
+    {
+      "group": "Own",
+      "number": 7,
+      "checks": "hallway with a plant and doorway, mission 'find cup'",
+      "right_answer": "both exp_009 and exp_010 are in the results",
+      "got": [
+        "exp_001",
+        "exp_007",
+        "exp_009"
+      ],
+      "result": "FAIL"
+    },
+    {
+      "group": "Own",
+      "number": 8,
+      "checks": "the robot sees only a kitchen sign, then consolidate()",
+      "right_answer": "the lesson does not say a sign alone means a kitchen, it needs more clues",
+      "got": [
+        "a room with a fridge, stove, sink, counter or kitchen sign is probably a kitchen"
+      ],
+      "result": "FAIL"
+    }
+  ]
+}

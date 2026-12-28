@@ -1,7 +1,27 @@
 {
   "demo": "8_consolidation",
   "input": "all prior experiences + current run",
-  "output": null,
-  "status": "not_implemented",
+  "output": [
+    {
+      "fact": "a room with a fridge, stove, sink, counter or kitchen sign is probably a kitchen",
+      "location": null,
+      "source": "exp_002,exp_004,exp_014,exp_022",
+      "observed_at": "2026-12-06",
+      "confidence": 0.67,
+      "status": "inferred",
+      "kind": "inferred",
+      "persistence": "persistent",
+      "supporting": [
+        "exp_002",
+        "exp_004",
+        "exp_014",
+        "exp_022"
+      ],
+      "counterexamples": [
+        "exp_012"
+      ]
+    }
+  ],
+  "status": "ok",
   "note": ""
 }

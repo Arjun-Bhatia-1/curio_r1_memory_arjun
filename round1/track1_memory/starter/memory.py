@@ -224,7 +224,42 @@ class Memory:
     def consolidate(self, min_support=3):
         """Turn repeated observations into a cautious lesson (a persistent Belief).
         Keep the supporting sources. A counterexample lowers confidence, it doesn't delete."""
-        raise NotImplementedError
+        clues = ["fridge", "stove", "sink", "counter"]
+        fact = "a room with a fridge, stove, sink, counter or kitchen sign is probably a kitchen"
+
+        supporting = []
+        counterexamples = []
+        dates = []
+        for experience in self.prior:
+            if "kitchen" not in experience["tags"]:
+                continue
+            dates.append(experience["last_seen"])
+            saw_clue = False
+            for item in experience["situation"]["visible"]:
+                if item in clues:
+                    saw_clue = True
+            if saw_clue:
+                supporting.append(experience["id"])
+            else:
+                counterexamples.append(experience["id"])  # e.g. a misleading sign
+
+        if len(supporting) < min_support:
+            return []
+
+        # Already learned: return the saved lesson instead of adding it twice.
+        for belief in self.beliefs:
+            if belief.fact == fact:
+                return [belief]
+
+        # The extra 1 means the confidence never reaches 1.
+        confidence = len(supporting) / (len(supporting) + len(counterexamples) + 1)
+        lesson = Belief(fact=fact, location=None, source=",".join(supporting),
+                        observed_at=max(dates),  # newest date (YYYY-MM-DD sorts correctly)
+                        confidence=round(confidence, 2),
+                        status="inferred", kind="inferred", persistence="persistent",
+                        supporting=supporting, counterexamples=counterexamples)
+        self.beliefs.append(lesson)
+        return [lesson]
 
     def save(self, path):
         Path(path).write_text(json.dumps({"events": self.events,
